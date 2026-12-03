@@ -491,7 +491,25 @@ $('fullscreenBtn').onclick=()=>{if(!document.fullscreenElement)document.document
 $('lightBtn').onclick=()=>{flashOn=!flashOn;flashlight.visible=flashOn;};
 const flashlight=new THREE.SpotLight(0xd9e3d8,4.3,19,Math.PI/7,.58,1.5);camera.add(flashlight);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight.target);scene.add(camera);
 
-document.addEventListener('pointerlockchange',()=>{});
+document.addEventListener('pointerlockchange', () => {
+    if (
+        document.pointerLockElement !== renderer.domElement &&
+        started &&
+        $('interactPanel').classList.contains('hidden')
+    ) {
+        showMessage('CLICK THE GAME TO LOOK AROUND');
+    }
+});
+
+renderer.domElement.addEventListener('click', () => {
+    if (
+        started &&
+        $('interactPanel').classList.contains('hidden') &&
+        innerWidth > 760
+    ) {
+        renderer.domElement.requestPointerLock?.();
+    }
+});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement&&started){yaw-=e.movementX*.0022;pitch=THREE.MathUtils.clamp(pitch-e.movementY*.0022,-1.3,1.3);}});
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!$('interactPanel').classList.contains('hidden'))return;if(e.code==='KeyE')interact(currentTarget);if(e.code==='KeyF'){flashOn=!flashOn;flashlight.visible=flashOn;}if(e.code==='Escape')closePanel();});document.addEventListener('keyup',e=>keys[e.code]=false);
 const stick=$('stick'),knob=$('knob');stick.addEventListener('pointerdown',e=>{stickActive=true;stick.setPointerCapture(e.pointerId);moveStick(e);});stick.addEventListener('pointermove',e=>{if(stickActive)moveStick(e);});function moveStick(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),m=Math.min(39,len);mobileMove.x=dx/(len||1)*m/39;mobileMove.y=dy/(len||1)*m/39;knob.style.transform=`translate(${mobileMove.x*39}px,${mobileMove.y*39}px)`;}function stopStick(){stickActive=false;mobileMove={x:0,y:0};knob.style.transform='';}stick.addEventListener('pointerup',stopStick);stick.addEventListener('pointercancel',stopStick);
